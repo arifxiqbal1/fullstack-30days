@@ -1,0 +1,271 @@
+Database relationships
+A relationship describes how records in one table are associated with records in another table.
+
+There are three main types.
+A. One-to-One (1:1)
+One record in Table A is associated with only one record in Table B, and vice versa.
+
+Example: users and user_profiles.
+Users
+
+user_id (PK)
+
+1 : 1
+
+Profiles
+
+user_id (FK, UNIQUE)
+
+
+
+A user has one profile, and a profile belongs to one user.
+
+To enforce this relationship, the foreign key in user_profiles should also have a UNIQUE constraint.
+B. One-to-Many (1:M)
+One record in Table A can be associated with multiple records in Table B.
+
+Example: categories and books.
+Categories
+
+category_id (PK)
+
+One category → many books
+
+Book 1
+
+category_id (FK)
+
+
+Book 2
+
+category_id (FK)
+
+
+Book 3
+
+category_id (FK)
+
+
+
+
+For example:
+- Category: Programming
+- Books: Java, Python, JavaScript
+One category can contain many books, but each book belongs to one category in our design.
+
+Where does the foreign key go?
+
+On the many side — in the books table.
+CREATE TABLE categories (
+    category_id INT PRIMARY KEY AUTO_INCREMENT,
+    category_name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE books (
+    book_id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(150) NOT NULL,
+    category_id INT,
+    FOREIGN KEY (category_id)
+        REFERENCES categories(category_id)
+);
+
+
+C. Many-to-Many (M:N)
+Multiple records in Table A can be associated with multiple records in Table B.
+
+Example: members and books.
+- One member can borrow many books.
+- One book can be borrowed by many different members over time.
+We use a junction table (also called a bridge or associative table) to implement this relationship.
+Members
+
+member_id (PK)
+
+
+Issues
+
+member_id (FK)
+
+book_id (FK)
+
+
+Books
+
+book_id (PK)
+
+
+
+Members 1:M Issues M:1 Books
+
+The issues table connects members and books.
+
+It can also store additional information such as:
+- Issue date
+- Due date
+- Return date
+This is particularly useful because the relationship itself has information associated with it.
+
+Remember this rule:
+Relationship	Implementation
+1:1	Foreign key + UNIQUE
+1:M	Foreign key on the many side
+M:N	Junction table with foreign keys
+
+
+
+######################################################
+ER diagram basics
+ER stands for Entity Relationship.
+
+An ER diagram is a visual representation of a database structure. It shows entities (tables), their attributes (columns), keys and relationships.
+Main components
+Component	Meaning	Example
+Entity	An object represented by a table	Members
+Attribute	A property/column	member_name
+Primary Key	Unique identifier	member_id
+Foreign Key	Reference to another table	category_id
+Relationship	Association between entities	Member borrows Book
+
+Common ER notation
+Entity
+
+Rectangle represents a table.
+
+
+Attribute
+
+Oval represents an attribute.
+
+
+Relationship
+
+Diamond represents a relationship.
+
+
+Cardinality
+
+Shows how many records can be related.
+
+
+
+You may also see crow's-foot notation in MySQL Workbench and draw.io. It uses symbols such as:
+- | = one
+- Crow's foot = many
+- O = optional/zero
+For practical database design, understanding the tables, PKs, FKs and cardinalities is more important than memorizing every drawing symbol.
+
+
+
+#####################################################################
+
+
+
+
+Normalization
+Normalization is the process of organizing database tables to:
+- Reduce duplicate data.
+- Avoid data inconsistencies.
+- Make database updates easier.
+- Maintain data integrity.
+There are three important normal forms for your training: 1NF, 2NF and 3NF.
+A. First Normal Form (1NF)
+Rule: Every column should contain atomic (single) values. No multiple values in one cell and no repeating groups.
+
+Bad table:
+member_id	name	borrowed_books
+1	Arif	Java, Python
+2	Abdul	C, C++
+
+The borrowed_books column contains multiple values.
+
+Convert it into separate rows:
+member_id	name	borrowed_book
+1	Arif	Java
+1	Arif	Python
+2	Abdul	C
+2	Abdul	C++
+
+Now each cell contains one value.
+1NF achieved
+B. Second Normal Form (2NF)
+Rules:
+1. The table must already be in 1NF.
+2. Every non-key column must depend on the entire candidate key, not just part of a composite key.
+Consider this table:
+member_id	book_id	member_name	book_title
+1	101	Arif	Java
+1	102	Arif	Python
+2	101	Abdul	Java
+
+Assume the primary key is (member_id, book_id).
+
+The problem:
+- member_name depends only on member_id.
+- book_title depends only on book_id.
+Neither depends on the entire composite key. This is called a partial dependency.
+
+Split the table into three:
+
+Members
+member_id (PK)	member_name
+1	Arif
+2	Abdul
+
+Books
+book_id (PK)	book_title
+101	Java
+102	Python
+
+Borrowings
+member_id (PK, FK)	book_id (PK, FK)
+1	101
+1	102
+2	101
+
+Now each non-key attribute depends on the entire key of its table.
+2NF achieved
+C. Third Normal Form (3NF)
+Rules:
+1. The table must already be in 2NF.
+2. No transitive dependency: non-key attributes should not depend on other non-key attributes.
+Consider:
+member_id (PK)	member_name	city	pincode
+1	Arif	Garhwa	822114
+2	Abdul	Bhubaneswar	751001
+
+Assume each city has one pincode in this example.
+
+Here:
+- member_id determines city.
+- city determines pincode.
+- Therefore, pincode indirectly depends on member_id through city.
+This is a transitive dependency.
+
+We can split it into:
+
+Members
+member_id	member_name	city_id
+1	Arif	1
+2	Abdul	2
+
+Cities
+city_id	city	pincode
+1	Garhwa	822114
+2	Bhubaneswar	751001
+
+Now city information is stored separately.
+3NF achieved
+Note: This example assumes a one-to-one city-to-pincode mapping for simplicity.
+Quick revision table
+Normal form	Main rule
+1NF	Atomic values; no repeating groups
+2NF	1NF + no partial dependency
+3NF	2NF + no transitive dependency
+
+Remember this sequence:
+
+1NF → Remove repeating values
+
+2NF → Remove partial dependency
+
+3NF → Remove transitive dependency
