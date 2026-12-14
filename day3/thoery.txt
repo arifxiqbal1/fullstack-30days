@@ -1,0 +1,212 @@
+
+IN — Match multiple values
+Suppose you want to find members from Garhwa, Ranchi or Kolkata.
+
+Without IN, you would write:
+SELECT * FROM members
+WHERE city = 'Garhwa'
+OR city = 'Ranchi'
+OR city = 'Kolkata';
+
+
+Using IN:
+SELECT * FROM members
+WHERE city IN ('Garhwa', 'Ranchi', 'Kolkata');
+
+
+Much cleaner!
+
+NOT IN does the opposite:
+SELECT * FROM members
+WHERE city NOT IN ('Garhwa', 'Ranchi');
+
+
+This returns members whose city is neither Garhwa nor Ranchi.
+
+
+#####################################################################
+
+
+BETWEEN — Range filtering
+BETWEEN checks whether a value falls within a range. Both boundaries are included.
+
+Example 1: Books issued between two dates
+SELECT * FROM issues
+WHERE issue_date BETWEEN '2026-12-01' AND '2026-12-15';
+
+
+Example 2: Members who joined within a date range
+SELECT * FROM members
+WHERE join_date BETWEEN '2026-01-01' AND '2026-12-31';
+
+
+Example 3: Books with total copies between 2 and 10
+SELECT * FROM books
+WHERE total_copies BETWEEN 2 AND 10;
+
+
+NOT BETWEEN:
+SELECT * FROM books
+WHERE total_copies NOT BETWEEN 2 AND 10;
+
+
+Remember: BETWEEN 2 AND 10 includes 2 and 10.
+
+
+
+#######################################################################
+
+
+DISTINCT — Remove duplicate values
+Suppose your members table contains:
+member_id	name	city
+1	Arif	Garhwa
+2	Abdul	Ranchi
+3	Sneha	Garhwa
+4	Aman	Kolkata
+5	Rohit	Ranchi
+
+You want to know which cities your members belong to, without repeating cities.
+SELECT DISTINCT city
+FROM members;
+
+
+Result:
+city
+Garhwa
+Ranchi
+Kolkata
+
+You can also use DISTINCT on multiple columns:
+SELECT DISTINCT city, name
+FROM members;
+
+
+Here, MySQL considers the combination of both columns when removing duplicates.
+
+Another useful example:
+SELECT COUNT(DISTINCT city)
+FROM members;
+
+
+This counts the number of unique cities.
+
+
+################################################################### 
+
+Aliases — Give temporary names to columns or tables
+Aliases make SQL queries easier to read.
+
+There are two common types.
+
+A. Column alias
+SELECT
+    name AS member_name,
+    email AS member_email
+FROM members;
+
+
+The output displays member_name and member_email as column headings.
+
+You can also calculate values:
+SELECT
+    title,
+    total_copies - available_copies AS issued_copies
+FROM books;
+
+
+Here, issued_copies is a temporary name for the calculated result.
+
+B. Table alias
+SELECT m.name, i.issue_date
+FROM members AS m
+INNER JOIN issues AS i
+ON m.member_id = i.member_id;
+
+
+Instead of writing members.name, you can write m.name.
+
+This is particularly useful when joining multiple tables.
+
+
+##################################################################################
+
+
+
+CURDATE() — Get today's date
+CURDATE() returns the current date according to your MySQL server.
+SELECT CURDATE();
+
+
+Example output:
+CURDATE()
+2026-12-14
+
+You can also use it directly in a WHERE condition.
+
+Example 1: Find books issued today
+SELECT *
+FROM issues
+WHERE issue_date = CURDATE();
+
+
+Example 2: Find issues whose due date is today
+SELECT *
+FROM issues
+WHERE due_date = CURDATE();
+
+
+Example 3: Find books that are overdue
+SELECT *
+FROM issues
+WHERE due_date < CURDATE()
+AND return_date IS NULL;
+
+
+Notice the condition:
+- due_date < CURDATE() means the due date has passed.
+- return_date IS NULL means the book hasn't been returned.
+2. DATEDIFF() — Calculate the difference between dates
+DATEDIFF() calculates the number of days between two dates.
+
+Syntax:
+DATEDIFF(date1, date2);
+
+
+It calculates:
+\[
+\text{date1} - \text{date2}
+\]
+
+Example 1: Calculate how many days have passed since a book was issued
+SELECT
+    issue_id,
+    DATEDIFF(CURDATE(), issue_date) AS days_since_issue
+FROM issues;
+
+
+Example 2: Calculate how many days a book is overdue
+SELECT
+    issue_id,
+    due_date,
+    DATEDIFF(CURDATE(), due_date) AS overdue_days
+FROM issues
+WHERE due_date < CURDATE()
+AND return_date IS NULL;
+
+
+Suppose:
+- Due date = 10 December 2026
+- Today = 14 December 2026
+Then:
+SELECT DATEDIFF('2026-12-14', '2026-12-10');
+
+
+Result:
+4 days overdue
+Example 3: Calculate how many days a member had a book before returning it
+SELECT
+    issue_id,
+    DATEDIFF(return_date, issue_date) AS borrowing_days
+FROM issues
+WHERE return_date IS NOT NULL;
