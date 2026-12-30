@@ -1,0 +1,22 @@
+{
+  "name": "fullstack-30days",
+  "version": "1.0.0",
+  "description": "This repository documents my 30-day Full Stack Development training journey during my internship.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arifxiqbal1/fullstack-30days.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/arifxiqbal1/fullstack-30days/issues"
+  },
+  "homepage": "https://github.com/arifxiqbal1/fullstack-30days#readme"
+}
